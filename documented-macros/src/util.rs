@@ -1,12 +1,22 @@
-use proc_macro2::TokenStream;
+use proc_macro2::{Span, TokenStream};
+use proc_macro_crate::FoundCrate;
 use quote::{quote, ToTokens, TokenStreamExt};
 use syn::{
-    parse_quote, spanned::Spanned, Attribute, Error, Expr, ExprLit, ExprMacro, Item, Lit, Macro,
-    Meta, Path, Visibility,
+    parse_quote, spanned::Spanned, Attribute, Error, Expr, ExprLit, ExprMacro, Ident, Item, Lit,
+    Macro, Meta, Path, Visibility,
 };
 
-pub fn crate_module_path() -> Path {
-    parse_quote!(::documented)
+pub fn crate_module_path() -> syn::Result<Path> {
+    match proc_macro_crate::crate_name("documented") {
+        // we are in this repo; use a fixed name
+        Ok(FoundCrate::Itself) => Ok(parse_quote!(::documented)),
+        // allow for user rename of `documented`
+        Ok(FoundCrate::Name(name)) => {
+            let ident = Ident::new(&name, Span::call_site());
+            Ok(parse_quote!(::#ident))
+        }
+        Err(err) => Err(Error::new(Span::call_site(), err)),
+    }
 }
 
 pub fn get_vis_name_attrs(item: &Item) -> syn::Result<(Visibility, String, &[Attribute])> {

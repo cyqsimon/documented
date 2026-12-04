@@ -98,9 +98,11 @@ pub fn documented_impl(input: &DeriveInput, docs_ty: DocType) -> syn::Result<Tok
     let docs = get_docs(&input.attrs, config.trim)
         .and_then(|docs_opt| docs_ty.docs_handler_opt()(docs_opt, config.default_value, input))?;
 
+    let documented_module_path = crate_module_path()?;
+
     Ok(quote! {
         #[automatically_derived]
-        impl #impl_generics documented::#trait_ident for #ident #ty_generics #where_clause {
+        impl #impl_generics #documented_module_path::#trait_ident for #ident #ty_generics #where_clause {
             const DOCS: #docs_ty = #docs;
         }
     })
@@ -167,11 +169,11 @@ pub fn documented_fields_impl(input: &DeriveInput, docs_ty: DocType) -> syn::Res
         .map(|(i, name)| (name.clone(), quote! { #name => #i, }))
         .unzip::<_, _, Vec<_>, Vec<_>>();
 
-    let documented_module_path = crate_module_path();
+    let documented_module_path = crate_module_path()?;
 
     Ok(quote! {
         #[automatically_derived]
-        impl #impl_generics documented::#trait_ident for #ident #ty_generics #where_clause {
+        impl #impl_generics #documented_module_path::#trait_ident for #ident #ty_generics #where_clause {
             const FIELD_NAMES: &'static [&'static str] = &[#(#field_names),*];
             const FIELD_DOCS: &'static [#docs_ty] = &[#(#field_docs),*];
 
@@ -239,13 +241,15 @@ pub fn documented_variants_impl(input: DeriveInput, docs_ty: DocType) -> syn::Re
         })
         .collect::<Vec<_>>();
 
+    let documented_module_path = crate_module_path()?;
+
     // IDEA: I'd like to use phf here, but it doesn't seem to be possible at the moment,
     // because there isn't a way to get an enum's discriminant at compile time
     // if this becomes possible in the future, or alternatively you have a good workaround,
     // improvement suggestions are more than welcomed
     Ok(quote! {
         #[automatically_derived]
-        impl #impl_generics documented::#trait_ident for #ident #ty_generics #where_clause {
+        impl #impl_generics #documented_module_path::#trait_ident for #ident #ty_generics #where_clause {
             fn get_variant_docs(&self) -> #docs_ty {
                 match self {
                     #(#match_arms)*

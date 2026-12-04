@@ -1,0 +1,13 @@
+[package]
+edition.workspace = true
+name = "documented-test-alias"
+publish = false
+rust-version.workspace = true
+version.workspace = true
+
+[dependencies]
+documented_alias.workspace = true
+
+[features]
+customise = ["documented_alias/customise"]
+default = ["customise"]
