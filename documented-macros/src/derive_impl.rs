@@ -32,8 +32,8 @@ pub enum DocType {
 impl ToTokens for DocType {
     fn to_tokens(&self, ts: &mut TokenStream) {
         let tokens = match self {
-            Self::Str => quote! { &'static str },
-            Self::OptStr => quote! { Option<&'static str> },
+            Self::Str => quote! { &'static ::core::primitive::str },
+            Self::OptStr => quote! { ::core::option::Option<&'static ::core::primitive::str> },
         };
         ts.append_all([tokens]);
     }
@@ -64,9 +64,9 @@ impl DocType {
             ),
             Self::OptStr => Box::new(|docs_opt, default_opt, _span| {
                 let tokens = match (docs_opt, default_opt) {
-                    (Some(docs), _) => quote! { Some(#docs) },
+                    (Some(docs), _) => quote! { ::core::option::Option::Some(#docs) },
                     (None, Some(default)) => quote! { #default },
-                    (None, None) => quote! { None },
+                    (None, None) => quote! { ::core::option::Option::None },
                 };
                 Ok(tokens)
             }),
@@ -174,13 +174,13 @@ pub fn documented_fields_impl(input: &DeriveInput, docs_ty: DocType) -> syn::Res
     Ok(quote! {
         #[automatically_derived]
         impl #impl_generics #documented_module_path::#trait_ident for #ident #ty_generics #where_clause {
-            const FIELD_NAMES: &'static [&'static str] = &[#(#field_names),*];
+            const FIELD_NAMES: &'static [&'static ::core::primitive::str] = &[#(#field_names),*];
             const FIELD_DOCS: &'static [#docs_ty] = &[#(#field_docs),*];
 
-            fn __documented_get_index<__Documented_T: AsRef<str>>(field_name: __Documented_T) -> Option<usize> {
+            fn __documented_get_index<__Documented_T: ::core::convert::AsRef<::core::primitive::str>>(field_name: __Documented_T) -> ::core::option::Option<::core::primitive::usize> {
                 use #documented_module_path::_private_phf_reexport_for_macro as phf;
 
-                static PHF: phf::Map<&'static str, usize> = phf::phf_map! {
+                static PHF: phf::Map<&'static ::core::primitive::str, ::core::primitive::usize> = phf::phf_map! {
                     #(#phf_match_arms)*
                 };
                 PHF.get(field_name.as_ref()).copied()

@@ -88,7 +88,7 @@ impl ToTokens for DocContent<'_> {
         let tokens = match self.0.as_slice() {
             [] => unreachable!("0-length DocContent should not be produced"),
             [single] => quote! { #single },
-            [head, tail @ ..] => quote! { concat!(#head, #("\n", #tail),*) },
+            [head, tail @ ..] => quote! { ::core::concat!(#head, #("\n", #tail),*) },
         };
         ts.append_all([tokens]);
     }

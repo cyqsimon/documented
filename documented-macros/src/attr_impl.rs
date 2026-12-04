@@ -37,6 +37,6 @@ pub fn docs_const_impl(
 
     Ok(quote! {
         #item
-        #const_vis const #const_ident: &'static str = #docs;
+        #const_vis const #const_ident: &'static ::core::primitive::str = #docs;
     })
 }
