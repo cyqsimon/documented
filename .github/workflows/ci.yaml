@@ -63,3 +63,41 @@ jobs:
         run: |
           cargo test --locked
           cargo test --locked --no-default-features
+
+  use-check:
+    name: Use this crate from an external project
+    runs-on: ubuntu-latest
+    needs: get-msrv
+    strategy:
+      fail-fast: false
+      matrix:
+        rust:
+          - ${{ needs.get-msrv.outputs.msrv }}
+          - stable
+          - nightly
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          path: documented
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ matrix.rust }}
+          components: clippy, rustfmt
+
+      - name: Setup new project
+        run: |
+          cargo new use-check
+          cd use-check
+          # cargo-new in 1.85 sets 2024 edition
+          # so this will no longer be necessary when we raise MSRV beyond 1.84
+          sed -Ei '/^\[package\]$/a resolver = "3"' Cargo.toml
+          cargo add --path ../documented/lib/
+          echo "#[derive(documented::DocumentedOpt)] struct _Foo;" >> src/main.rs
+
+      - name: Run check
+        run: |
+          cd use-check
+          cargo check
