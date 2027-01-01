@@ -29,7 +29,7 @@ documented = { path = "lib", default-features = false }
 # used for exercising user-defined package renaming
 documented_alias = { package = "documented", path = "lib", default-features = false }
 documented-macros = { path = "documented-macros", version = "0.10.0" }
-itertools = "0.15.0"
+itertools = "0.16.0"
 optfield = "0.4.0"
 phf = { version = ">=0.13, <0.15", default-features = false, features = [
     "macros",
